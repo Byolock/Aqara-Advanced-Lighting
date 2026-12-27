@@ -1,7 +1,7 @@
 {
-  "name": "Aqara Advanced Lighting",
+  "name": "Aqara Advanced Lighting T1-Test Fork",
   "homeassistant": "2026.8.0",
   "render_readme": true,
   "zip_release": true,
-  "filename": "aqara_advanced_lighting.zip"
+  "filename": "t1-test.zip"
 }
