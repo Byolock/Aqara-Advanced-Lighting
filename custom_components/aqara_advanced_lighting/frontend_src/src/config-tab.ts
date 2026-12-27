@@ -677,7 +677,7 @@ export class AqaraConfigTab extends LitElement {
     this._audioConfigSelectedEntity = e.detail.value || '';
   }
 
-  private _updateEntityAudioConfig(field: string, value: string): void {
+  private _updateEntityAudioConfig(field: keyof EntityAudioConfig, value: string | boolean): void {
     const entity = this._audioConfigSelectedEntity;
     if (!entity) return;
     const config = { ...this.entityAudioConfig };
@@ -868,6 +868,18 @@ export class AqaraConfigTab extends LitElement {
 
             ${this._audioConfigSelectedEntity ? html`
               <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 16px;">
+                ${this._getEntityDeviceType(this._audioConfigSelectedEntity) === 't1_strip' ? html`
+                  <label class="switch-row">
+                    <ha-switch
+                      .checked=${this.entityAudioConfig[this._audioConfigSelectedEntity]?.use_audio_entity === true}
+                      @change=${(e: Event) => this._updateEntityAudioConfig('use_audio_entity', (e.target as HTMLInputElement).checked)}
+                    ></ha-switch>
+                    <span>${this._localize('config.t1_strip_use_audio_entity')}</span>
+                  </label>
+                  <p style="margin: 0; font-size: var(--ha-font-size-s, 12px); color: var(--secondary-text-color);">
+                    ${this._localize('config.t1_strip_use_audio_entity_description')}
+                  </p>
+                ` : ''}
                 ${renderInput({
                   label: this._localize('config.audio_on_service_label') || 'Activate service (e.g., light.turn_on)',
                   value: this.entityAudioConfig[this._audioConfigSelectedEntity]?.audio_on_service || '',

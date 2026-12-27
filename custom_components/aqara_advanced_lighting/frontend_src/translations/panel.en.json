@@ -234,6 +234,8 @@
     "no_generic_lights": "No generic lights have been used in scenes yet.",
     "audio_on_device_title": "On-device audio mode",
     "audio_on_device_description": "Configure service calls to activate/deactivate native audio-reactive mode on lights with built-in audio capabilities.",
+    "t1_strip_use_audio_entity": "Use configured audio entity",
+    "t1_strip_use_audio_entity_description": "Ignore the T1 Strip's built-in microphone and drive this strip from the scene's configured audio entity.",
     "audio_on_service_label": "Activate service (e.g., light.turn_on)",
     "audio_on_service_data_label": "Activate service data (JSON)",
     "audio_off_service_label": "Deactivate service",

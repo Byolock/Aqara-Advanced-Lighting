@@ -71,6 +71,11 @@ data:
 - Set T1 Strip length directly from the panel
 - Automatic segment count calculation (5 segments per meter)
 
+### Audio source
+
+- In **Generic lights > On-device Audio Mode**, select a T1 Strip and enable **Use configured audio entity** to ignore the strip's built-in microphone
+- Audio-reactive scenes then drive the strip from the scene's configured `audio_entity`
+
 ## Generic light settings
 
 CCT sequences and dynamic scenes work with any Home Assistant light entity, not just Aqara devices.

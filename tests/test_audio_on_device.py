@@ -11,8 +11,12 @@ from custom_components.aqara_advanced_lighting.const import (
     CONF_AUDIO_OFF_SERVICE,
     CONF_AUDIO_ON_SERVICE_DATA,
     CONF_AUDIO_OFF_SERVICE_DATA,
+    CONF_T1_STRIP_USE_AUDIO_ENTITY,
     DATA_USER_PREFERENCES_STORE,
     DOMAIN,
+)
+from custom_components.aqara_advanced_lighting.dynamic_scene_manager import (
+    _uses_external_audio_entity,
 )
 
 
@@ -20,6 +24,18 @@ def test_on_device_config_keys_exist():
     """Constants for on-device audio config should be defined."""
     assert CONF_AUDIO_ON_SERVICE == "audio_on_service"
     assert CONF_AUDIO_OFF_SERVICE == "audio_off_service"
+
+
+def test_t1_strip_can_use_the_configured_audio_entity():
+    """The per-device option opts the strip out of native microphone mode."""
+    entity_id = "light.t1_strip"
+    assert _uses_external_audio_entity(
+        entity_id, {entity_id: {CONF_T1_STRIP_USE_AUDIO_ENTITY: True}}
+    )
+    assert not _uses_external_audio_entity(entity_id, {})
+    assert not _uses_external_audio_entity(
+        entity_id, {entity_id: {CONF_T1_STRIP_USE_AUDIO_ENTITY: False}}
+    )
 
 
 def test_entity_audio_config_round_trips_through_json():

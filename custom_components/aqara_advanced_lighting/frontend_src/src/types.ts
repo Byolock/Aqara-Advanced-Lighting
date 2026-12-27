@@ -463,6 +463,7 @@ export interface EntityAudioConfig {
   audio_on_service_data?: string;
   audio_off_service?: string;
   audio_off_service_data?: string;
+  use_audio_entity?: boolean;
 }
 
 // Integration-wide preferences (not per-user)

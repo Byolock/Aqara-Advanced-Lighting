@@ -253,6 +253,7 @@ CONF_AUDIO_ON_SERVICE: Final = "audio_on_service"
 CONF_AUDIO_OFF_SERVICE: Final = "audio_off_service"
 CONF_AUDIO_ON_SERVICE_DATA: Final = "audio_on_service_data"
 CONF_AUDIO_OFF_SERVICE_DATA: Final = "audio_off_service_data"
+CONF_T1_STRIP_USE_AUDIO_ENTITY: Final = "use_audio_entity"
 
 # Audio-reactive dynamic scene constants
 AUDIO_COLOR_ADVANCE_ON_ONSET: Final = "on_onset"

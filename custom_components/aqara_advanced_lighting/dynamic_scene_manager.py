@@ -22,6 +22,7 @@ from .const import (
     CONF_AUDIO_OFF_SERVICE_DATA,
     CONF_AUDIO_ON_SERVICE,
     CONF_AUDIO_ON_SERVICE_DATA,
+    CONF_T1_STRIP_USE_AUDIO_ENTITY,
     DATA_ENTITY_CONTROLLER,
     DATA_USER_PREFERENCES_STORE,
     DOMAIN,
@@ -82,6 +83,16 @@ if TYPE_CHECKING:
     from .state_manager import StateManager
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def _uses_external_audio_entity(
+    entity_id: str, entity_audio_config: dict[str, dict[str, str | bool]]
+) -> bool:
+    """Return whether a T1 Strip should use the scene's audio entity."""
+    return bool(
+        entity_audio_config.get(entity_id, {}).get(CONF_T1_STRIP_USE_AUDIO_ENTITY)
+    )
+
 
 @dataclass
 class ActiveSceneInfo:
@@ -597,7 +608,10 @@ class DynamicSceneManager:
         # Deactivate on-device audio if this entity was using it
         model_id = get_entity_model_id(self.hass, entity_id)
         if model_id == MODEL_T1_STRIP:
-            await self._deactivate_music_sync(entity_id)
+            if not _uses_external_audio_entity(
+                entity_id, self._get_entity_audio_config()
+            ):
+                await self._deactivate_music_sync(entity_id)
         else:
             entity_audio_config = self._get_entity_audio_config()
             if entity_id in entity_audio_config and entity_audio_config[entity_id].get(
@@ -1677,7 +1691,7 @@ class DynamicSceneManager:
                 "Failed to deactivate music sync on %s", entity_id, exc_info=True
             )
 
-    def _get_entity_audio_config(self) -> dict[str, dict[str, str]]:
+    def _get_entity_audio_config(self) -> dict[str, dict[str, str | bool]]:
         """Load per-entity on-device audio config from GlobalPreferences."""
         store = self.hass.data.get(DOMAIN, {}).get(DATA_USER_PREFERENCES_STORE)
         if store is None:
@@ -1688,19 +1702,19 @@ class DynamicSceneManager:
     async def _call_entity_audio_service(
         self,
         entity_id: str,
-        config: dict[str, str],
+        config: dict[str, str | bool],
         service_key: str,
         data_key: str,
     ) -> None:
         """Call an on-device audio activate/deactivate service."""
         service = config.get(service_key, "")
-        if not service:
+        if not isinstance(service, str) or not service:
             return
         try:
             domain, service_name = service.split(".", 1)
             service_data: dict[str, Any] = {ATTR_ENTITY_ID: entity_id}
             data_str = config.get(data_key, "")
-            if data_str:
+            if isinstance(data_str, str) and data_str:
                 extra_data = json.loads(data_str)
                 if not isinstance(extra_data, dict):
                     _LOGGER.warning(
@@ -1759,7 +1773,10 @@ class DynamicSceneManager:
         for eid in scene_state.entity_ids:
             model_id = get_entity_model_id(self.hass, eid)
             if model_id == MODEL_T1_STRIP:
-                on_device_entities.append(eid)
+                if _uses_external_audio_entity(eid, entity_audio_config):
+                    software_entities.append(eid)
+                else:
+                    on_device_entities.append(eid)
             elif eid in entity_audio_config and entity_audio_config[eid].get(
                 CONF_AUDIO_ON_SERVICE
             ):
