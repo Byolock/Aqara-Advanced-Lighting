@@ -99,7 +99,7 @@ class GlobalPreferences(TypedDict):
     override_control_mode: str
     bare_turn_on_only: bool
     detect_non_ha_changes: bool
-    entity_audio_config: dict[str, dict[str, str]]
+    entity_audio_config: dict[str, dict[str, str | bool]]
 
 DEFAULT_GLOBAL_PREFERENCES: GlobalPreferences = {
     "ignore_external_changes": False,
@@ -439,7 +439,7 @@ class UserPreferencesStore(BaseStore[dict[str, UserPreferences]]):
         override_control_mode: str | None = None,
         bare_turn_on_only: bool | None = None,
         detect_non_ha_changes: bool | None = None,
-        entity_audio_config: dict[str, dict[str, str]] | None = None,
+        entity_audio_config: dict[str, dict[str, str | bool]] | None = None,
     ) -> GlobalPreferences:
         """Update integration-wide global preferences.
 
